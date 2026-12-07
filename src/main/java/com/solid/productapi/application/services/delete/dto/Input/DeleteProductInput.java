@@ -1,6 +1,7 @@
 package com.solid.productapi.application.services.delete.dto.Input;
 
+import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 
-public record DeleteProductInput(UUID id) {
+public record DeleteProductInput(@NotNull UUID id) {
 }
