@@ -1,14 +1,19 @@
 package com.solid.productapi.application.services.update.dto.Input;
 
-import com.solid.productapi.domain.vos.Amount;
-import com.solid.productapi.domain.vos.Name;
-import com.solid.productapi.domain.vos.Price;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 public record UpdateProductInput(
-        @NotNull UUID id,
-        @NotNull Name name,
-        @NotNull Price price,
-        @NotNull Amount amount) {
+        UUID id,
+        @NotBlank(message = "name is required") String name,
+        @NotNull(message = "price is required")
+        @DecimalMin(value = "0.0", message = "price cannot be negative")
+        BigDecimal price,
+        @NotNull(message = "amount is required")
+        @Min(value = 0, message = "amount cannot be negative")
+        Integer amount) {
 }

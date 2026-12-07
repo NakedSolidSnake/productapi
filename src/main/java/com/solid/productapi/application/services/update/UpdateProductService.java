@@ -4,6 +4,9 @@ import com.solid.productapi.application.services.update.dto.Input.UpdateProductI
 import com.solid.productapi.application.services.update.dto.Output.UpdateProductOutput;
 import com.solid.productapi.domain.entities.Product;
 import com.solid.productapi.domain.ports.out.ProductRepository;
+import com.solid.productapi.domain.vos.Amount;
+import com.solid.productapi.domain.vos.Name;
+import com.solid.productapi.domain.vos.Price;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
@@ -22,8 +25,12 @@ public class UpdateProductService {
 
     public UpdateProductOutput execute(@NotNull @Valid final UpdateProductInput input) {
         Objects.requireNonNull(input);
+        Objects.requireNonNull(input.id());
         final Product product = Product.reconstitute(
-                input.id(), input.name(), input.price(), input.amount());
+                input.id(),
+                Name.of(input.name()),
+                Price.of(input.price()),
+                Amount.of(input.amount()));
         return new UpdateProductOutput(productRepository.update(product));
     }
 }

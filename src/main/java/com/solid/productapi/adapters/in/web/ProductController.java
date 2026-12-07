@@ -9,17 +9,10 @@ import com.solid.productapi.application.services.findall.dto.Input.FindAllProduc
 import com.solid.productapi.application.services.update.UpdateProductService;
 import com.solid.productapi.application.services.update.dto.Input.UpdateProductInput;
 import com.solid.productapi.domain.entities.Product;
-import com.solid.productapi.domain.vos.Amount;
-import com.solid.productapi.domain.vos.Name;
-import com.solid.productapi.domain.vos.Price;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,8 +45,8 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity<ProductResponse> create(
-            @Valid @RequestBody final ProductRequest request) {
-        final Product product = createProductService.execute(request.toCreateInput()).product();
+            @Valid @RequestBody final CreateProductInput request) {
+        final Product product = createProductService.execute(request).product();
         return ResponseEntity.created(URI.create("/products/" + product.id()))
                 .body(ProductResponse.from(product));
     }
@@ -68,9 +61,9 @@ public class ProductController {
     @PutMapping("/{id}")
     public ProductResponse update(
             @PathVariable final UUID id,
-            @Valid @RequestBody final ProductRequest request) {
+            @Valid @RequestBody final UpdateProductInput request) {
         final Product product = updateProductService
-                .execute(request.toUpdateInput(id))
+                .execute(new UpdateProductInput(id, request.name(), request.price(), request.amount()))
                 .product();
         return ProductResponse.from(product);
     }
@@ -79,24 +72,6 @@ public class ProductController {
     public ResponseEntity<Void> delete(@PathVariable final UUID id) {
         deleteProductService.execute(new DeleteProductInput(id));
         return ResponseEntity.noContent().build();
-    }
-
-    public record ProductRequest(
-            @NotBlank(message = "name is required") String name,
-            @NotNull(message = "price is required")
-            @DecimalMin(value = "0.0", message = "price cannot be negative")
-            java.math.BigDecimal price,
-            @NotNull(message = "amount is required")
-            @Min(value = 0, message = "amount cannot be negative")
-            Integer amount) {
-
-        private CreateProductInput toCreateInput() {
-            return new CreateProductInput(Name.of(name), Price.of(price), Amount.of(amount));
-        }
-
-        private UpdateProductInput toUpdateInput(final UUID id) {
-            return new UpdateProductInput(id, Name.of(name), Price.of(price), Amount.of(amount));
-        }
     }
 
     public record ProductResponse(UUID id, String name, java.math.BigDecimal price, Integer amount) {
