@@ -5,8 +5,8 @@ set -euo pipefail
 BASE_URL="${BASE_URL:-http://localhost:8080}"
 PRODUCTS_URL="${BASE_URL%/}/products"
 AUTH_URL="${BASE_URL%/}/auth/token"
-USERNAME="${APP_SECURITY_USERNAME:-admin}"
-PASSWORD="${APP_SECURITY_PASSWORD:-change-me}"
+USERNAME="${APP_SECURITY_OPERATOR_USERNAME:-operator}"
+PASSWORD="${APP_SECURITY_OPERATOR_PASSWORD:-change-me}"
 TEMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
