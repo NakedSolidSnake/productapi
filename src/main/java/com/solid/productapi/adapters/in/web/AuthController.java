@@ -1,12 +1,12 @@
 package com.solid.productapi.adapters.in.web;
 
+import com.solid.productapi.config.SecurityProperties;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -29,17 +29,16 @@ public class AuthController {
 
     public AuthController(
             final JwtEncoder jwtEncoder,
-            @Value("${app.security.operator.username}")
-            final String operatorUsername,
-            @Value("${app.security.operator.password}")
-            final String operatorPassword,
-            @Value("${app.security.client.username}")
-            final String clientUsername,
-            @Value("${app.security.client.password}")
-            final String clientPassword) {
+            final SecurityProperties securityProperties) {
         this.jwtEncoder = jwtEncoder;
-        this.operator = new UserCredentials(operatorUsername, operatorPassword, "OPERATOR");
-        this.client = new UserCredentials(clientUsername, clientPassword, "CLIENT");
+        this.operator = new UserCredentials(
+                securityProperties.operator().username(),
+                securityProperties.operator().password(),
+                "OPERATOR");
+        this.client = new UserCredentials(
+                securityProperties.client().username(),
+                securityProperties.client().password(),
+                "CLIENT");
     }
 
     @PostMapping("/token")
