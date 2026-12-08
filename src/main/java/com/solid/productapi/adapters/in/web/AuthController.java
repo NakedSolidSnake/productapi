@@ -29,10 +29,14 @@ public class AuthController {
 
     public AuthController(
             final JwtEncoder jwtEncoder,
-            @Value("${app.security.operator.username}") final String operatorUsername,
-            @Value("${app.security.operator.password}") final String operatorPassword,
-            @Value("${app.security.client.username}") final String clientUsername,
-            @Value("${app.security.client.password}") final String clientPassword) {
+            @Value("${app.security.operator.username}")
+            final String operatorUsername,
+            @Value("${app.security.operator.password}")
+            final String operatorPassword,
+            @Value("${app.security.client.username}")
+            final String clientUsername,
+            @Value("${app.security.client.password}")
+            final String clientPassword) {
         this.jwtEncoder = jwtEncoder;
         this.operator = new UserCredentials(operatorUsername, operatorPassword, "OPERATOR");
         this.client = new UserCredentials(clientUsername, clientPassword, "CLIENT");
